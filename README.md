@@ -1,8 +1,8 @@
 #ipSummarization
 
 
-* Docker based summarization of a list of IP addresses
-* Based on [CIDR-Convert](https://github.com/flowchartsman/cidr-convert) and [Indented.Net.IP](https://github.com/indented-automation/Indented.Net.IP)
+* Python-based summarization of a list of IP addresses (Docker optional)
+* Uses Python's built-in `ipaddress` module for CIDR aggregation
 
 ## Simple summarization
 
@@ -13,7 +13,9 @@
         - IP Address Range (i.e. 192.168.1.1-192.168.10.254)
         - IP Address Short-range (i.e. 192.168.1.10-20)
 
-* Run the docker image, mapping the volume where the input/output will be located and the filename. The output will be the `filename_valid_<timestamp>.txt`for summarized addresses and `filename_invalid_<timestamp>.txt` for invalid addresses/entries. Example:
+* Run locally with Python. The output will be `filename_summarized_<timestamp>.list` for summarized addresses and `filename_invalid_<timestamp>.list` for invalid addresses/entries. Example:
+    `python summarize_ip.py examples/sample_ip_list_big.txt`
+* Run the docker image, mapping the volume where the input/output will be located and the filename:
     `docker run -it -v <srcdir>:/summarize/data normannovaes/ipsum sample_ip_list_big.txt`
 
 ## Summarize with load distribution
@@ -49,7 +51,9 @@ If there's a need for distributing summarized IPs between load balanced nodes (y
 
 
 
-* Run the docker image, mapping the volume where the input/output will be located to `/summarize/data` and provind the filename as an argument, alongside with the load. 
+* Run locally with Python or via Docker, providing the filename and number of nodes. 
+    - Local: `python summarize_ip.py examples/sample_ip_list_load.txt 4`
+    - Docker: `docker run -it -v <srcdir>:/summarize/data normannovaes/ipsum sample_ip_list_load.txt 4`
 
 ### Sample utilization commands
 
@@ -57,10 +61,13 @@ If there's a need for distributing summarized IPs between load balanced nodes (y
     - Map the input/output dir to `$PWD/mydata`, loads the file `sample_ip_list_load.txt` and set the number of nodes to `4`
 *  `docker run -it -v $PWD/mydata:/summarize/data normannovaes/ipsum sample_ip_list_load.txt 4 --cleanup`
     - Same command as before, but cleans the working directory of any .list files
-* `docker run -it -v $PWD/examples:/summarize/data -v $PWD/script:/summarize/script normannovaes/ipsum sample_ip_list_load.txt 4 --cleanup`
-    - Same as the previous, but now passing a script directory. useful if you want to modify the script
 * `docker run -it normannovaes/ipsum sample_ip_list_load.txt 4 --cleanup`
     - Without passing any volume, the files under this repo `examples` directory are available for testing
+
+## Tests
+
+* Install dev dependencies: `python3 -m pip install -r requirements-dev.txt`
+* Run tests: `python3 -m pytest -q`
 
 ### Sample results (main files)
 
