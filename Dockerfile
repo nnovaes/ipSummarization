@@ -1,30 +1,14 @@
-FROM golang
-ENV OOS linux
-ENV GOARCH amd64 
-COPY cidr-convert/ /cidr-convert/
-WORKDIR /cidr-convert
-RUN go build cidr-convert.go
+FROM python:3.11-slim
 
-
-FROM mcr.microsoft.com/powershell
-COPY --from=0 /cidr-convert/cidr-convert /bin/
-RUN chmod +x /bin/cidr-convert && \
-    pwsh -c Set-PSRepository -Name 'PSGallery' -InstallationPolicy "Trusted" && \
-    pwsh -c Install-Module Indented.Net.IP
-
-RUN mkdir -p /summarize/script && \
-    mkdir -p /summarize/data  
-
-
-COPY ./script/* /summarize/script
-COPY ./examples/* /summarize/data
-
-
+RUN mkdir -p /summarize/data
 
 WORKDIR /summarize
-RUN chmod +x /summarize/script/*.ps1 && chmod +x /summarize/script/*.sh
+COPY summarize_ip.py /summarize/summarize_ip.py
+COPY requirements-dev.txt /summarize/requirements-dev.txt
+COPY ./tests /summarize/tests
+COPY ./examples/* /summarize/data
 
+RUN python -m pip install --no-cache-dir -r requirements-dev.txt && \
+    python -m pytest -q
 
-ENTRYPOINT [ "/summarize/script/summarizeIP.sh"]
-
-
+ENTRYPOINT ["python", "/summarize/summarize_ip.py"]
